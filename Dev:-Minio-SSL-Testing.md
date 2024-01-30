@@ -1,3 +1,5 @@
+## Testing SSL Certs with MinIO
+
 Set up some SSL certs:
 
 ```
@@ -50,8 +52,32 @@ Note that noverify still checks that the cert is unexpired. This is a constraint
 
 Verification off just sets,
 
-IGNORE_CERT_CN_INVALID
-IGNORE_UNKNOWN_CA
+`SECURITY_FLAG_IGNORE_CERT_CN_INVALID`
+`SECURITY_FLAG_IGNORE_UNKNOWN_CA`
 
 in the WinHttp options API, but eg SECURITY_FLAG_IGNORE_CERT_DATE_INVALID cannot be set via AWS SDK. So there is a limit to what verification you can disable.
 
+## Testing a storage's cert
+
+In order to get the certificate that an endpoint offers you can do the following. In a Linux shell run,
+
+```
+openssl s_client -showcerts -connect <host>:<https port:443> </dev/null | sed -n -e '/-.BEGIN/,/-.END/ p' > certifs.pem
+```
+
+Then you can verify `certifs.pem` by copying it over to whatever host you are using ArcticDB on and using its tool, for example `openssl verify` on Linux.
+
+You can see info about the certificate with,
+
+```
+openssl x509 -in public.crt -text
+```
+
+Note its serial number and issuer.
+
+On Windows, you can use `certutil`:
+
+```
+certutil -dump public.pem  # parse the public cert
+certutil -verify public.pem  # tell me whether my system trusts this cert
+```
